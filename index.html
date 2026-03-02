@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Desafío Bíblico</title>
+
+<style>
+body{
+  margin:0;
+  font-family: 'Poppins', sans-serif;
+ background: 
+linear-gradient(rgba(0,0,0,0.65), rgba(0,0,0,0.65)),
+url("stocksnap-stars-2616989_1920.jpg") no-repeat center center fixed;
+background-size: cover;
+  color:white;
+
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  height:100vh;
+  text-align:center;
+  overflow:hidden;
+}  
+  
+h2{
+  font-size: 48px;
+  font-weight: 800;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  background: linear-gradient(90deg, #ffffff, #00c3ff, #0077ff);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow:
+    0 0 10px rgba(0,195,255,0.8),
+    0 0 20px rgba(0,119,255,0.8),
+    0 0 40px rgba(0,119,255,0.6);
+}
+
+p{
+  font-size: 18px;
+  color: #cfe9ff;
+  text-shadow: 0 0 10px rgba(0,195,255,0.6);
+}
+/* ===== INSIGNIAS PRO ===== */
+
+.badge-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0,0,0,0.75);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  animation: fadeIn 0.4s ease;
+}
+
+.badge-box {
+  background: linear-gradient(145deg, #1a1a2e, #16213e);
+  padding: 30px;
+  border-radius: 20px;
+  text-align: center;
+  color: white;
+  box-shadow: 0 0 30px rgba(255,215,0,0.6);
+  animation: popUp 0.4s ease;
+}
+
+.badge-icon {
+  font-size: 50px;
+  animation: glow 1.5s infinite alternate;
+}
+
+@keyframes glow {
+  from { text-shadow: 0 0 10px gold; }
+  to { text-shadow: 0 0 25px gold; }
+}
+
+@keyframes popUp {
+  from { transform: scale(0.7); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+button{
+  width: 85%;
+  padding: 18px;
+  margin: 12px 0;
+  font-size: 18px;
+  font-weight: bold;
+  color: white;
+  background: linear-gradient(145deg, #0f3c88, #1b5dd1);
+  border: 2px solid #00c3ff;
+  border-radius: 14px;
+  box-shadow: 
+    0 0 15px #00c3ff,
+    inset 0 0 10px rgba(0,195,255,0.5);
+  transition: 0.3s ease;
+}
+
+button:hover{
+  transform: scale(1.05);
+  box-shadow: 
+    0 0 25px #00c3ff,
+    inset 0 0 15px rgba(0,195,255,0.8);
+}
+
+.reference{
+  color:#3b82f6;
+  font-weight:bold;
+  cursor:pointer;
+  text-decoration:underline;
+}
+
+.correct{color:#22c55e;font-weight:bold;}
+.incorrect{color:#ef4444;font-weight:bold;}
+
+.progress{
+  height:10px;
+  background:#1e293b;
+  border-radius:5px;
+  overflow:hidden;
+  margin:10px 0;
+}
+
+.progress-bar{
+  height:100%;
+  width:100%;
+  background:#22c55e;
+  transition:width 1s linear;
+}
+
+.read-bar{
+  background:#3b82f6;
+}
+
+#soundBtn{
+  position: fixed;
+  top:0px;
+  right:15px;
+  width:55px;
+  height:55px;
+  border-radius:50%;
+  background:#1e293b;
+  color:white;
+  font-size:22px;
+  border:none;
+  cursor:pointer;
+  box-shadow:0 0 15px rgba(59,130,246,0.7);
+  transition:0.3s;
+  z-index: 100;
+}
+
+.hidden{
+  opacity:0;
+  pointer-events:none;
+}
+
+.fade{
+  animation:fadeIn 0.5s ease;
+}
+
+@keyframes fadeIn{
+  from{opacity:0; transform:translateY(10px);}
+  to{opacity:1; transform:translateY(0);}
+}
+h2{
+    font-size: 32px;
+    letter-spacing: 2px;
+    text-shadow: 0 0 15px rgba(59,130,246,0.7);
+}  
+</style>
+</head>
+
+<body>
+
+<div id="screen"></div>
+<button id="soundBtn" onclick="toggleSound()">🔊</button>
+
+<script>
+
+
+function continueGame(){
+  document.querySelector(".screen").style.display = "none";
+  document.getElementById("screen").style.display = "block";
+}
+
+function showStats(){
+  alert("Aquí irán las estadísticas");
+}
+let questions=[
+
+{q:"¿Quién fue el primer rey de Israel?",o:["David","Saúl","Salomón","Samuel"],a:1,ref:"1 Samuel 10:1",d:"facil"},
+{q:"¿Quién construyó el arca?",o:["Moisés","Noé","Abraham","Isaac"],a:1,ref:"Génesis 6:14",d:"facil"},
+{q:"¿Quién interpretó los sueños del faraón?",o:["Daniel","José","Moisés","Aarón"],a:1,ref:"Génesis 41:15",d:"facil"},
+{q:"¿Cuántos discípulos tuvo Jesús?",o:["10","11","12","13"],a:2,ref:"Mateo 10:1",d:"facil"},
+{q:"¿Quién negó a Jesús tres veces?",o:["Juan","Pedro","Tomás","Felipe"],a:1,ref:"Mateo 26:34",d:"facil"},
+{q:"¿Quién fue tragado por un gran pez?",o:["Jonás","Elías","Isaías","Jeremías"],a:0,ref:"Jonás 1:17",d:"facil"},
+{q:"¿Qué instrumento tocaba David?",o:["Arpa","Flauta","Tambor","Trompeta"],a:0,ref:"1 Samuel 16:23",d:"media"},
+{q:"¿Quién recibió los Diez Mandamientos?",o:["Abraham","Josué","Moisés","Samuel"],a:2,ref:"Éxodo 20:1",d:"facil"},
+{q:"¿Quién fue la madre de Jesús?",o:["Marta","María","Elisabet","Ana"],a:1,ref:"Lucas 1:27",d:"facil"},
+{q:"¿Dónde nació Jesús?",o:["Nazaret","Jerusalén","Belén","Egipto"],a:2,ref:"Mateo 2:1",d:"facil"},
+
+{q:"¿Quién fue el hombre más fuerte de la Biblia?",o:["David","Sansón","Saúl","Goliat"],a:1,ref:"Jueces 16:17",d:"facil"},
+{q:"¿Quién fue lanzado al foso de los leones?",o:["Jeremías","Ezequiel","Daniel","Isaías"],a:2,ref:"Daniel 6:16",d:"facil"},
+{q:"¿Quién caminó sobre el agua junto a Jesús?",o:["Pedro","Juan","Santiago","Andrés"],a:0,ref:"Mateo 14:29",d:"media"},
+{q:"¿Quién escribió muchos de los Salmos?",o:["Salomón","David","Isaías","Samuel"],a:1,ref:"Salmo 23:1",d:"media"},
+{q:"¿Quién fue la esposa de Abraham?",o:["Sara","Rebeca","Raquel","Lea"],a:0,ref:"Génesis 17:15",d:"media"},
+{q:"¿Quién fue el hijo prometido de Abraham?",o:["Ismael","Isaac","Jacob","José"],a:1,ref:"Génesis 21:3",d:"media"},
+{q:"¿Quién traicionó a Jesús?",o:["Pedro","Judas","Tomás","Mateo"],a:1,ref:"Mateo 26:14",d:"facil"},
+{q:"¿Quién ayudó a Jesús a llevar la cruz?",o:["Simón de Cirene","Pedro","Juan","José"],a:0,ref:"Lucas 23:26",d:"media"},
+{q:"¿En qué monte recibió Moisés la ley?",o:["Monte Carmelo","Monte Sinaí","Monte Hermón","Monte Tabor"],a:1,ref:"Éxodo 19:20",d:"media"},
+{q:"¿Quién fue el sucesor de Moisés?",o:["Caleb","Josué","Samuel","Elías"],a:1,ref:"Josué 1:1",d:"media"},
+
+{q:"¿Quién fue vendido por sus hermanos?",o:["Isaac","Jacob","José","Benjamín"],a:2,ref:"Génesis 37:28",d:"media"},
+{q:"¿Quién fue la esposa de Isaac?",o:["Sara","Rebeca","Raquel","Lea"],a:1,ref:"Génesis 24:67",d:"media"},
+{q:"¿Quién escribió el Apocalipsis?",o:["Pedro","Juan","Pablo","Santiago"],a:1,ref:"Apocalipsis 1:1",d:"media"},
+{q:"¿Quién fue el hermano de Moisés?",o:["Josué","Aarón","Caleb","Samuel"],a:1,ref:"Éxodo 4:14",d:"facil"},
+{q:"¿Qué gigante derrotó David?",o:["Saúl","Sansón","Goliat","Nimrod"],a:2,ref:"1 Samuel 17:50",d:"facil"},
+{q:"¿Quién fue la madre de Juan el Bautista?",o:["María","Elisabet","Ana","Marta"],a:1,ref:"Lucas 1:13",d:"media"},
+{q:"¿Quién fue la esposa de Jacob que más amaba?",o:["Lea","Raquel","Sara","Rebeca"],a:1,ref:"Génesis 29:18",d:"media"},
+{q:"¿Qué profeta fue llevado al cielo en un carro de fuego?",o:["Elías","Eliseo","Isaías","Jeremías"],a:0,ref:"2 Reyes 2:11",d:"media"},
+{q:"¿Quién escribió muchas cartas del Nuevo Testamento?",o:["Pedro","Pablo","Juan","Lucas"],a:1,ref:"Romanos 1:1",d:"facil"},
+{q:"¿Quién fue el padre de Juan el Bautista?",o:["Zacarías","José","Aarón","Elí"],a:0,ref:"Lucas 1:13",d:"media"},
+
+{q:"¿Quién interpretó el sueño del rey Nabucodonosor?",o:["Daniel","Jeremías","Isaías","Ezequiel"],a:0,ref:"Daniel 2:28",d:"media"},
+{q:"¿Quién fue el hijo menor de Jacob?",o:["José","Benjamín","Rubén","Leví"],a:1,ref:"Génesis 35:18",d:"media"},
+{q:"¿Quién fue el constructor del templo en Jerusalén?",o:["David","Salomón","Saúl","Josías"],a:1,ref:"1 Reyes 6:1",d:"media"},
+{q:"¿Qué apóstol era cobrador de impuestos?",o:["Pedro","Mateo","Juan","Felipe"],a:1,ref:"Mateo 9:9",d:"media"},
+{q:"¿Quién fue el padre adoptivo de Jesús?",o:["Zacarías","José","Elí","Simeón"],a:1,ref:"Mateo 1:16",d:"facil"},
+{q:"¿Quién fue el rey más sabio de Israel?",o:["David","Salomón","Saúl","Ezequías"],a:1,ref:"1 Reyes 3:12",d:"facil"},
+{q:"¿Quién fue liberado de la cárcel por un ángel?",o:["Pablo","Pedro","Juan","Silas"],a:1,ref:"Hechos 12:7",d:"media"},
+{q:"¿Quién escribió el libro de Génesis?",o:["Moisés","Samuel","David","Isaías"],a:0,ref:"Génesis 1:1",d:"dificil"},
+{q:"¿Qué discípulo dudó de la resurrección?",o:["Pedro","Tomás","Juan","Felipe"],a:1,ref:"Juan 20:25",d:"facil"},
+{q:"¿Quién fue el padre de Isaac?",o:["Abraham","Jacob","José","Ismael"],a:0,ref:"Génesis 21:3",d:"facil"},
+  
+{q:"¿Quién fue la madre de Isaac?",o:["Rebeca","Sara","Raquel","Lea"],a:1,ref:"Génesis 21:1-3",d:"media"},
+{q:"¿Quién luchó con un ángel?",o:["Esaú","Jacob","José","Moisés"],a:1,ref:"Génesis 32:24",d:"media"},
+{q:"¿Cuál fue la primera plaga en Egipto?",o:["Ranas","Tinieblas","Agua convertida en sangre","Langostas"],a:2,ref:"Éxodo 7:20",d:"media"},
+{q:"¿Quién cruzó el Mar Rojo guiando al pueblo?",o:["Aarón","Josué","Moisés","Caleb"],a:2,ref:"Éxodo 14:21",d:"facil"},
+{q:"¿Quién fue el profeta que confrontó a Acab?",o:["Elías","Eliseo","Isaías","Jeremías"],a:0,ref:"1 Reyes 18:17",d:"media"},
+{q:"¿Quién fue el rey que reconstruyó el templo después del exilio?",o:["Ciro","Darío","Zorobabel","Ezequías"],a:2,ref:"Esdras 3:8",d:"dificil"},
+{q:"¿Quién fue la esposa de Booz?",o:["Rut","Ester","Ana","Débora"],a:0,ref:"Rut 4:13",d:"media"},
+{q:"¿Quién fue la reina que salvó a su pueblo en Persia?",o:["Vasti","Ester","Rut","María"],a:1,ref:"Ester 4:14",d:"facil"},
+{q:"¿Quién fue el padre de David?",o:["Isaí","Saúl","Samuel","Aarón"],a:0,ref:"1 Samuel 16:1",d:"facil"},
+{q:"¿Quién fue el hijo de David que se rebeló contra él?",o:["Salomón","Absalón","Natán","Adonías"],a:1,ref:"2 Samuel 15:10",d:"media"},
+
+{q:"¿Quién fue el profeta que vio el valle de los huesos secos?",o:["Isaías","Jeremías","Ezequiel","Daniel"],a:2,ref:"Ezequiel 37:1",d:"media"},
+{q:"¿Quién fue el joven rey que comenzó a reinar a los 8 años?",o:["Josías","Joás","Ezequías","Manasés"],a:0,ref:"2 Reyes 22:1",d:"dificil"},
+{q:"¿Quién bautizó a Jesús?",o:["Pedro","Juan el Bautista","Santiago","Andrés"],a:1,ref:"Mateo 3:13",d:"facil"},
+{q:"¿Quién fue el suegro de Moisés?",o:["Jetro","Labán","Isaí","Zacarías"],a:0,ref:"Éxodo 3:1",d:"media"},
+{q:"¿Quién fue el hijo mayor de Jacob?",o:["Rubén","Judá","José","Leví"],a:0,ref:"Génesis 29:32",d:"media"},
+{q:"¿Quién fue el rey que lanzó a Daniel al foso?",o:["Nabucodonosor","Ciro","Darío","Saúl"],a:2,ref:"Daniel 6:16",d:"media"},
+{q:"¿Quién escribió el libro de Proverbios?",o:["David","Salomón","Isaías","Moisés"],a:1,ref:"Proverbios 1:1",d:"facil"},
+{q:"¿Quién fue el discípulo amado por Jesús?",o:["Pedro","Juan","Tomás","Mateo"],a:1,ref:"Juan 13:23",d:"media"},
+{q:"¿Quién fue el primer mártir cristiano?",o:["Pedro","Pablo","Esteban","Santiago"],a:2,ref:"Hechos 7:59",d:"media"},
+{q:"¿Quién fue el fariseo que visitó a Jesús de noche?",o:["Nicodemo","Gamaliel","Caifás","Herodes"],a:0,ref:"Juan 3:1-2",d:"media"},
+
+{q:"¿Quién fue el gobernador que encarceló a Pablo en Cesarea?",o:["Pilato","Félix","Herodes","Cornelio"],a:1,ref:"Hechos 24:27",d:"dificil"},
+{q:"¿Quién fue el discípulo que reemplazó a Judas?",o:["Bernabé","Matías","Silas","Timoteo"],a:1,ref:"Hechos 1:26",d:"media"},
+{q:"¿Quién fue la mujer que ungió los pies de Jesús con perfume?",o:["Marta","María","Elisabet","Salomé"],a:1,ref:"Juan 12:3",d:"media"},
+{q:"¿Quién fue el profeta que fue aserrado según la tradición?",o:["Isaías","Jeremías","Daniel","Oseas"],a:0,ref:"Hebreos 11:37",d:"dificil"},
+{q:"¿Quién fue el esposo de María, madre de Jesús?",o:["Zacarías","José","Elí","Simón"],a:1,ref:"Mateo 1:19",d:"facil"},
+{q:"¿Quién fue el rey que escribió Eclesiastés?",o:["David","Salomón","Saúl","Ezequías"],a:1,ref:"Eclesiastés 1:1",d:"media"},
+{q:"¿Quién fue el discípulo que cortó la oreja del siervo del sumo sacerdote?",o:["Pedro","Juan","Santiago","Andrés"],a:0,ref:"Juan 18:10",d:"media"},
+{q:"¿Quién fue el padre de Salomón?",o:["Saúl","David","Samuel","Isaí"],a:1,ref:"2 Samuel 12:24",d:"facil"},
+{q:"¿Quién fue el rey que vio la escritura en la pared?",o:["Nabucodonosor","Belsasar","Darío","Ciro"],a:1,ref:"Daniel 5:5",d:"media"},
+{q:"¿Quién fue la mujer que juzgó a Israel?",o:["Rut","Débora","Ester","Ana"],a:1,ref:"Jueces 4:4",d:"media"},
+
+{q:"¿Quién fue el padre de Juan el Bautista?",o:["José","Zacarías","Aarón","Elí"],a:1,ref:"Lucas 1:13",d:"media"},
+{q:"¿Quién fue el profeta que fue arrojado a una cisterna?",o:["Isaías","Jeremías","Daniel","Oseas"],a:1,ref:"Jeremías 38:6",d:"media"},
+{q:"¿Quién fue el rey que enfermó y oró, y Dios le añadió 15 años?",o:["Josías","Ezequías","Manasés","Acab"],a:1,ref:"2 Reyes 20:6",d:"dificil"},
+{q:"¿Quién fue el discípulo compañero de Pablo en muchos viajes?",o:["Pedro","Bernabé","Juan","Tomás"],a:1,ref:"Hechos 13:2",d:"media"},
+{q:"¿Quién fue el patriarca cuyo nombre significa 'risa'?",o:["Isaac","Jacob","José","Esaú"],a:0,ref:"Génesis 21:6",d:"dificil"},
+{q:"¿Quién fue el hijo de David que reinó después de él?",o:["Absalón","Salomón","Adonías","Natán"],a:1,ref:"1 Reyes 2:12",d:"facil"},
+{q:"¿Quién fue el profeta que confrontó a David por su pecado con Betsabé?",o:["Elías","Natán","Samuel","Isaías"],a:1,ref:"2 Samuel 12:7",d:"media"},
+{q:"¿Quién fue el hombre que ayudó a Pablo tras su conversión?",o:["Pedro","Ananías","Silas","Lucas"],a:1,ref:"Hechos 9:17",d:"media"},
+{q:"¿Quién fue el apóstol conocido como el 'incrédulo'?",o:["Pedro","Tomás","Felipe","Mateo"],a:1,ref:"Juan 20:27",d:"facil"},
+{q:"¿Quién fue el hijo de Abraham nacido primero?",o:["Isaac","Ismael","Jacob","Esaú"],a:1,ref:"Génesis 16:15",d:"media"},
+  
+{q:"¿Quién fue el hijo de Jacob que recibió la primogenitura espiritual?",o:["Rubén","Judá","José","Leví"],a:2,ref:"1 Crónicas 5:1",d:"dificil"},
+{q:"¿Quién fue el sacerdote que crió a Samuel?",o:["Elí","Abiatar","Sadoc","Aarón"],a:0,ref:"1 Samuel 1:9",d:"media"},
+{q:"¿Quién fue el rey que consultó a la adivina de Endor?",o:["David","Saúl","Salomón","Acab"],a:1,ref:"1 Samuel 28:7",d:"media"},
+{q:"¿Quién fue el padre de Noé?",o:["Lamec","Matusalén","Enoc","Set"],a:0,ref:"Génesis 5:28",d:"dificil"},
+{q:"¿Quién fue el hijo de Noé del cual descendieron los cananeos?",o:["Sem","Cam","Jafet","Cus"],a:1,ref:"Génesis 9:22",d:"media"},
+{q:"¿Quién fue el general sirio sanado de lepra?",o:["Naamán","Ben-adad","Hazael","Senaquerib"],a:0,ref:"2 Reyes 5:14",d:"media"},
+{q:"¿Quién fue el profeta que sucedió a Elías?",o:["Isaías","Eliseo","Jeremías","Oseas"],a:1,ref:"2 Reyes 2:9",d:"facil"},
+{q:"¿Quién fue el juez que hizo un voto imprudente sobre su hija?",o:["Gedeón","Sansón","Jefté","Barac"],a:2,ref:"Jueces 11:30",d:"dificil"},
+{q:"¿Quién fue el rey que permitió reconstruir Jerusalén en tiempos de Nehemías?",o:["Ciro","Artajerjes","Darío","Asuero"],a:1,ref:"Nehemías 2:1",d:"dificil"},
+{q:"¿Quién fue el escriba que restauró la ley después del exilio?",o:["Nehemías","Esdras","Zorobabel","Malaquías"],a:1,ref:"Esdras 7:6",d:"media"},
+
+{q:"¿Quién fue el profeta que se casó con una mujer llamada Gomer?",o:["Amós","Oseas","Joel","Miqueas"],a:1,ref:"Oseas 1:3",d:"dificil"},
+{q:"¿Quién fue el rey que quemó el rollo de Jeremías?",o:["Joacim","Sedequías","Josías","Manasés"],a:0,ref:"Jeremías 36:23",d:"dificil"},
+{q:"¿Quién fue el hijo de David que intentó proclamarse rey antes que Salomón?",o:["Absalón","Adonías","Natán","Amnón"],a:1,ref:"1 Reyes 1:5",d:"media"},
+{q:"¿Quién fue el patriarca que tuvo 12 hijos que formaron las tribus de Israel?",o:["Isaac","Jacob","José","Abraham"],a:1,ref:"Génesis 35:22-26",d:"facil"},
+{q:"¿Quién fue el discípulo que era hermano de Pedro?",o:["Felipe","Andrés","Tomás","Bartolomé"],a:1,ref:"Mateo 4:18",d:"media"},
+{q:"¿Quién fue el gobernador que envió a Jesús a Herodes?",o:["Félix","Pilato","Festo","Cornelio"],a:1,ref:"Lucas 23:7",d:"media"},
+{q:"¿Quién fue el hombre que cayó de un tercer piso mientras Pablo predicaba?",o:["Eutico","Timoteo","Silas","Tito"],a:0,ref:"Hechos 20:9",d:"dificil"},
+{q:"¿Quién fue el rey que invadió Judá en tiempos de Ezequías?",o:["Faraón","Senaquerib","Nabucodonosor","Darío"],a:1,ref:"2 Reyes 18:13",d:"dificil"},
+{q:"¿Quién fue el hijo de Abraham ofrecido en sacrificio?",o:["Ismael","Isaac","Jacob","Esaú"],a:1,ref:"Génesis 22:2",d:"facil"},
+{q:"¿Quién fue el discípulo que escribió el tercer Evangelio?",o:["Juan","Lucas","Marcos","Mateo"],a:1,ref:"Lucas 1:1-3",d:"media"},
+
+{q:"¿Quién fue el apóstol que predicó en Pentecostés?",o:["Juan","Pedro","Santiago","Felipe"],a:1,ref:"Hechos 2:14",d:"media"},
+{q:"¿Quién fue el profeta que huyó a Tarsis?",o:["Jonás","Nahum","Habacuc","Sofonías"],a:0,ref:"Jonás 1:3",d:"facil"},
+{q:"¿Quién fue el rey que construyó un gran ídolo de oro en Babilonia?",o:["Darío","Ciro","Nabucodonosor","Belsasar"],a:2,ref:"Daniel 3:1",d:"media"},
+{q:"¿Quién fue la mujer que escondió a los espías en Jericó?",o:["Débora","Rahab","Rut","Ester"],a:1,ref:"Josué 2:4",d:"media"},
+{q:"¿Quién fue el padre de Esaú y Jacob?",o:["Abraham","Isaac","José","Jacob"],a:1,ref:"Génesis 25:24-26",d:"facil"},
+{q:"¿Quién fue el discípulo que escribió el libro de Apocalipsis en Patmos?",o:["Pedro","Juan","Pablo","Santiago"],a:1,ref:"Apocalipsis 1:9",d:"media"},
+{q:"¿Quién fue el joven que mató a Goliat?",o:["Saúl","David","Jonatán","Abner"],a:1,ref:"1 Samuel 17:49",d:"facil"},
+{q:"¿Quién fue el hombre que perdió todo pero permaneció fiel a Dios?",o:["Abraham","Job","José","Moisés"],a:1,ref:"Job 1:21",d:"facil"},
+{q:"¿Quién fue el discípulo que escribió el Evangelio más corto?",o:["Mateo","Marcos","Lucas","Juan"],a:1,ref:"Marcos 1:1",d:"media"},
+{q:"¿Quién fue el rey que pidió una señal y el sol retrocedió?",o:["Josías","Ezequías","Acab","Manasés"],a:1,ref:"2 Reyes 20:11",d:"dificil"},
+
+{q:"¿Quién fue el hijo de Jacob vendido por 20 piezas de plata?",o:["José","Benjamín","Rubén","Judá"],a:0,ref:"Génesis 37:28",d:"media"},
+{q:"¿Quién fue el sacerdote que interrogó a Jesús antes de Pilato?",o:["Caifás","Anás","Gamaliel","Zacarías"],a:0,ref:"Mateo 26:57",d:"media"},
+{q:"¿Quién fue el rey que hizo lo recto ante Dios desde joven y reparó el templo?",o:["Ezequías","Josías","Joás","Asa"],a:1,ref:"2 Reyes 22:2",d:"dificil"},
+{q:"¿Quién fue el discípulo que dudó hasta ver las heridas de Jesús?",o:["Pedro","Tomás","Juan","Felipe"],a:1,ref:"Juan 20:29",d:"facil"},
+{q:"¿Quién fue el padre de Samuel?",o:["Elí","Elcana","Zacarías","Aarón"],a:1,ref:"1 Samuel 1:1",d:"media"},
+{q:"¿Quién fue el profeta que vio al Señor en el templo y dijo 'Heme aquí'?",o:["Jeremías","Isaías","Ezequiel","Daniel"],a:1,ref:"Isaías 6:8",d:"media"},
+{q:"¿Quién fue el discípulo que acompañó a Pablo y escribió un Evangelio?",o:["Lucas","Silas","Timoteo","Tito"],a:0,ref:"Colosenses 4:14",d:"dificil"},
+{q:"¿Quién fue el hombre más longevo de la Biblia?",o:["Noé","Matusalén","Enoc","Lamec"],a:1,ref:"Génesis 5:27",d:"media"},
+{q:"¿Quién fue el rey que fue transformado en bestia por su orgullo?",o:["Darío","Belsasar","Nabucodonosor","Ciro"],a:2,ref:"Daniel 4:33",d:"media"},
+{q:"¿Quién fue el discípulo que era publicano antes de seguir a Jesús?",o:["Mateo","Pedro","Juan","Andrés"],a:0,ref:"Mateo 9:9",d:"facil"},
+  
+{q:"¿Quién fue el padre de Matusalén?",o:["Enoc","Lamec","Noé","Set"],a:0,ref:"Génesis 5:21",d:"dificil"},
+{q:"¿Quién fue el hermano de Moisés que habló ante Faraón?",o:["Josué","Aarón","Caleb","Hur"],a:1,ref:"Éxodo 7:1",d:"media"},
+{q:"¿Quién fue el rey que perdió el reino por desobedecer al ofrecer sacrificio?",o:["Saúl","David","Salomón","Jeroboam"],a:0,ref:"1 Samuel 13:13",d:"media"},
+{q:"¿Quién fue el hijo de David que violó a su hermana Tamar?",o:["Absalón","Adonías","Amnón","Salomón"],a:2,ref:"2 Samuel 13:14",d:"dificil"},
+{q:"¿Quién fue el profeta que anunció el nacimiento de Jesús a María?",o:["Gabriel","Miguel","Rafael","Uriel"],a:0,ref:"Lucas 1:26",d:"facil"},
+{q:"¿Quién fue el rey que dividió el reino después de Salomón?",o:["Roboam","Jeroboam","Asa","Ezequías"],a:0,ref:"1 Reyes 12:16",d:"media"},
+{q:"¿Quién fue el hijo de Jacob cuya descendencia recibió la bendición real?",o:["José","Judá","Rubén","Leví"],a:1,ref:"Génesis 49:10",d:"dificil"},
+{q:"¿Quién fue el hombre que recogía leña en sábado y fue castigado?",o:["Un israelita anónimo","Coré","Acán","Nadab"],a:0,ref:"Números 15:32",d:"dificil"},
+{q:"¿Quién fue el líder que sucedió a Josué?",o:["Gedeón","Otoniel","Débora","Samuel"],a:1,ref:"Jueces 3:9",d:"dificil"},
+{q:"¿Quién fue el padre de Juan y Santiago?",o:["Zebedeo","Alfeo","Simón","Cleofás"],a:0,ref:"Mateo 4:21",d:"media"},
+
+{q:"¿Quién fue el profeta que desafió a los profetas de Baal en el Monte Carmelo?",o:["Eliseo","Elías","Isaías","Jeremías"],a:1,ref:"1 Reyes 18:20",d:"facil"},
+{q:"¿Quién fue el hombre que murió por tocar el arca del pacto?",o:["Uza","Obed-edom","Eleazar","Abinadab"],a:0,ref:"2 Samuel 6:6-7",d:"media"},
+{q:"¿Quién fue el rey que hizo pasar a su hijo por fuego?",o:["Acaz","Ezequías","Josías","Asa"],a:0,ref:"2 Reyes 16:3",d:"dificil"},
+{q:"¿Quién fue el discípulo hermano de Jesús mencionado en el Nuevo Testamento?",o:["Santiago","Pedro","Juan","Felipe"],a:0,ref:"Gálatas 1:19",d:"dificil"},
+{q:"¿Quién fue el joven rico que no quiso dejar sus bienes?",o:["Un gobernante","Nicodemo","José de Arimatea","Zaqueo"],a:0,ref:"Mateo 19:22",d:"media"},
+{q:"¿Quién fue el publicano que subió a un árbol para ver a Jesús?",o:["Mateo","Zaqueo","Leví","Simón"],a:1,ref:"Lucas 19:4",d:"facil"},
+{q:"¿Quién fue el rey que persiguió a David?",o:["Saúl","Absalón","Salomón","Acab"],a:0,ref:"1 Samuel 19:1",d:"facil"},
+{q:"¿Quién fue el hijo de Abraham que se convirtió en padre de doce príncipes?",o:["Isaac","Ismael","Jacob","Esaú"],a:1,ref:"Génesis 17:20",d:"dificil"},
+{q:"¿Quién fue el discípulo que pidió ver al Padre?",o:["Tomás","Felipe","Andrés","Bartolomé"],a:1,ref:"Juan 14:8",d:"media"},
+{q:"¿Quién fue el hombre que construyó un altar después del diluvio?",o:["Noé","Sem","Cam","Jafet"],a:0,ref:"Génesis 8:20",d:"media"},
+
+{q:"¿Quién fue el padre de Abraham?",o:["Nacor","Taré","Harán","Lot"],a:1,ref:"Génesis 11:26",d:"media"},
+{q:"¿Quién fue el rey que consultó al profeta Isaías cuando enfermó?",o:["Ezequías","Josías","Acaz","Manasés"],a:0,ref:"2 Reyes 20:1",d:"media"},
+{q:"¿Quién fue el discípulo que escribió cartas a siete iglesias?",o:["Juan","Pedro","Pablo","Santiago"],a:0,ref:"Apocalipsis 1:11",d:"media"},
+{q:"¿Quién fue el sacerdote que cayó muerto junto a su nuera al oír sobre el arca?",o:["Elí","Sadoc","Abiatar","Finees"],a:0,ref:"1 Samuel 4:18",d:"dificil"},
+{q:"¿Quién fue el hijo de Jacob cuyo nombre significa 'alabanza'?",o:["José","Judá","Benjamín","Leví"],a:1,ref:"Génesis 29:35",d:"dificil"},
+{q:"¿Quién fue el profeta que reprendió a Jeroboam por idolatría?",o:["Un varón de Dios de Judá","Elías","Amós","Miqueas"],a:0,ref:"1 Reyes 13:1",d:"dificil"},
+{q:"¿Quién fue el apóstol que fue encarcelado con Silas?",o:["Pedro","Pablo","Juan","Felipe"],a:1,ref:"Hechos 16:25",d:"media"},
+{q:"¿Quién fue el hombre que escondió a los espías en tiempos de David?",o:["Rahab","Mical","Abigail","Ninguno"],a:3,ref:"1 Samuel 19:2",d:"dificil"},
+{q:"¿Quién fue el padre de José, esposo de María?",o:["Jacob","Elí","Zacarías","Natán"],a:0,ref:"Mateo 1:16",d:"dificil"},
+{q:"¿Quién fue el rey que reinó cuando nació Jesús?",o:["Herodes","Pilato","César","Felipe"],a:0,ref:"Mateo 2:1",d:"facil"},
+
+{q:"¿Quién fue el apóstol que fue llamado 'hijo del trueno'?",o:["Santiago","Juan","Ambos","Pedro"],a:2,ref:"Marcos 3:17",d:"media"},
+{q:"¿Quién fue el padre de Samuel que tenía dos esposas?",o:["Elí","Elcana","Zacarías","Aarón"],a:1,ref:"1 Samuel 1:2",d:"media"},
+{q:"¿Quién fue el rey que hizo un pacto con el faraón por matrimonio?",o:["Salomón","David","Saúl","Roboam"],a:0,ref:"1 Reyes 3:1",d:"media"},
+{q:"¿Quién fue el discípulo que dudó cuando Jesús apareció caminando sobre el mar?",o:["Pedro","Tomás","Felipe","Juan"],a:0,ref:"Mateo 14:30",d:"media"},
+{q:"¿Quién fue el hijo de Noé que recibió la bendición especial?",o:["Cam","Jafet","Sem","Cus"],a:2,ref:"Génesis 9:26",d:"dificil"},
+{q:"¿Quién fue el hombre que fue bajado por el techo para ser sanado?",o:["Un paralítico","Un ciego","Un leproso","Un endemoniado"],a:0,ref:"Marcos 2:4",d:"media"},
+{q:"¿Quién fue el profeta que fue tomado cautivo a Babilonia siendo joven?",o:["Jeremías","Daniel","Ezequiel","Isaías"],a:1,ref:"Daniel 1:6",d:"media"},
+{q:"¿Quién fue el hijo de Abraham que fue circuncidado a los ocho días como señal del pacto?",o:["Isaac","Ismael","Jacob","Esaú"],a:1,ref:"Génesis 17:23",d:"dificil"},
+{q:"¿Quién fue el discípulo que escribió el Evangelio dirigido a Teófilo?",o:["Lucas","Marcos","Mateo","Juan"],a:0,ref:"Lucas 1:3",d:"media"},
+{q:"¿Quién fue el rey que fue llevado cautivo a Babilonia con los utensilios del templo?",o:["Sedequías","Joacim","Josías","Manasés"],a:1,ref:"2 Reyes 24:13",d:"dificil"},
+  
+{q:"¿Quién fue el hijo de Adán que nació después de la muerte de Abel?",o:["Caín","Set","Enoc","Noé"],a:1,ref:"Génesis 4:25",d:"media"},
+{q:"¿Quién fue el hombre que caminó con Dios y desapareció?",o:["Enoc","Noé","Set","Matusalén"],a:0,ref:"Génesis 5:24",d:"media"},
+{q:"¿Quién fue el padre de Lot?",o:["Taré","Harán","Nacor","Abraham"],a:1,ref:"Génesis 11:27",d:"dificil"},
+{q:"¿Quién fue la esposa de Lot convertida en estatua de sal?",o:["Mical","Sara","La esposa de Lot","Rebeca"],a:2,ref:"Génesis 19:26",d:"facil"},
+{q:"¿Quién fue el siervo de Abraham que buscó esposa para Isaac?",o:["Eliezer","Lot","Nacor","Ismael"],a:0,ref:"Génesis 24:2",d:"dificil"},
+{q:"¿Quién fue el hijo de Isaac que vendió su primogenitura?",o:["Jacob","Esaú","José","Rubén"],a:1,ref:"Génesis 25:33",d:"media"},
+{q:"¿Quién fue la madre de José hijo de Jacob?",o:["Lea","Raquel","Bilha","Zilpa"],a:1,ref:"Génesis 30:22-24",d:"media"},
+{q:"¿Quién fue el hijo de José que recibió bendición mayor de Jacob?",o:["Manasés","Efraín","Benjamín","Judá"],a:1,ref:"Génesis 48:19",d:"dificil"},
+{q:"¿Quién fue la partera que ayudó a las mujeres hebreas en Egipto?",o:["Sifra","Rahab","Débora","Ana"],a:0,ref:"Éxodo 1:15",d:"dificil"},
+{q:"¿Quién fue el hombre que sostuvo los brazos de Moisés en la batalla contra Amalec?",o:["Josué","Aarón y Hur","Caleb","Elí"],a:1,ref:"Éxodo 17:12",d:"media"},
+
+{q:"¿Quién fue el sacerdote hermano de Moisés que murió en el monte Hor?",o:["Aarón","Elí","Sadoc","Abiatar"],a:0,ref:"Números 20:28",d:"media"},
+{q:"¿Quién fue el rey moabita que intentó maldecir a Israel por medio de Balaam?",o:["Balac","Ben-adad","Senaquerib","Darío"],a:0,ref:"Números 22:5",d:"dificil"},
+{q:"¿Quién fue el hombre que escondió un manto babilónico y fue castigado?",o:["Acán","Coré","Datán","Abiram"],a:0,ref:"Josué 7:21",d:"media"},
+{q:"¿Quién fue el capitán del ejército de Israel en tiempos de David?",o:["Joab","Abner","Saúl","Natán"],a:0,ref:"2 Samuel 8:16",d:"dificil"},
+{q:"¿Quién fue la esposa de David que lo ayudó a escapar de Saúl?",o:["Abigail","Mical","Betsabé","Tamar"],a:1,ref:"1 Samuel 19:11",d:"media"},
+{q:"¿Quién fue el profeta que ungió a David como rey?",o:["Natán","Elías","Samuel","Gad"],a:2,ref:"1 Samuel 16:13",d:"facil"},
+{q:"¿Quién fue el rey que construyó altares a dioses extranjeros por influencia de sus esposas?",o:["Salomón","Roboam","Asa","Josías"],a:0,ref:"1 Reyes 11:4",d:"media"},
+{q:"¿Quién fue el profeta que anunció la caída de Nínive?",o:["Jonás","Nahum","Habacuc","Amós"],a:1,ref:"Nahum 1:1",d:"dificil"},
+{q:"¿Quién fue el rey que halló el libro de la ley en el templo?",o:["Josías","Ezequías","Manasés","Acaz"],a:0,ref:"2 Reyes 22:8",d:"media"},
+{q:"¿Quién fue el hombre que fue alimentado por cuervos en el desierto?",o:["Elías","Eliseo","Juan","Jeremías"],a:0,ref:"1 Reyes 17:6",d:"facil"},
+
+{q:"¿Quién fue el profeta que lloró por Jerusalén?",o:["Isaías","Jeremías","Ezequiel","Daniel"],a:1,ref:"Jeremías 9:1",d:"media"},
+{q:"¿Quién fue el rey que destruyó la serpiente de bronce?",o:["Josías","Ezequías","Asa","David"],a:1,ref:"2 Reyes 18:4",d:"dificil"},
+{q:"¿Quién fue el discípulo que escribió el Evangelio dirigido principalmente a judíos?",o:["Mateo","Lucas","Marcos","Juan"],a:0,ref:"Mateo 1:1",d:"media"},
+{q:"¿Quién fue el médico amado mencionado por Pablo?",o:["Lucas","Timoteo","Tito","Silas"],a:0,ref:"Colosenses 4:14",d:"media"},
+{q:"¿Quién fue el apóstol que fue apedreado en Listra y sobrevivió?",o:["Pedro","Pablo","Bernabé","Juan"],a:1,ref:"Hechos 14:19",d:"dificil"},
+{q:"¿Quién fue el hombre que llevó la túnica de colores?",o:["José","Benjamín","Judá","Rubén"],a:0,ref:"Génesis 37:3",d:"facil"},
+{q:"¿Quién fue el rey que vio cuatro hombres en el horno de fuego?",o:["Darío","Belsasar","Nabucodonosor","Ciro"],a:2,ref:"Daniel 3:25",d:"media"},
+{q:"¿Quién fue el discípulo que predicó en Samaria?",o:["Pedro","Felipe","Juan","Tomás"],a:1,ref:"Hechos 8:5",d:"media"},
+{q:"¿Quién fue el hombre que pidió el cuerpo de Jesús para sepultarlo?",o:["Nicodemo","José de Arimatea","Zaqueo","Simón"],a:1,ref:"Mateo 27:57-58",d:"media"},
+{q:"¿Quién fue el rey que reinó en Judá cuando Babilonia destruyó Jerusalén?",o:["Sedequías","Joacim","Josías","Manasés"],a:0,ref:"2 Reyes 25:7",d:"dificil"},
+
+{q:"¿Quién fue el apóstol que escribió sobre el amor como el mayor de todos?",o:["Pedro","Pablo","Juan","Santiago"],a:1,ref:"1 Corintios 13:13",d:"media"},
+{q:"¿Quién fue el padre de Juan el Bautista que profetizó tras quedar mudo?",o:["Elí","Zacarías","José","Aarón"],a:1,ref:"Lucas 1:67",d:"media"},
+{q:"¿Quién fue el profeta que habló del valle de la decisión?",o:["Joel","Amós","Miqueas","Oseas"],a:0,ref:"Joel 3:14",d:"dificil"},
+{q:"¿Quién fue el hombre que tocó el manto de Jesús y fue sanado?",o:["Un ciego","Un leproso","Una mujer con flujo de sangre","Un paralítico"],a:2,ref:"Marcos 5:27-29",d:"facil"},
+{q:"¿Quién fue el apóstol que escribió acerca de la fe sin obras?",o:["Pablo","Pedro","Santiago","Juan"],a:2,ref:"Santiago 2:17",d:"media"},
+{q:"¿Quién fue el hombre que construyó la torre de Babel según la tradición bíblica?",o:["Nimrod","Cus","Cam","Sem"],a:0,ref:"Génesis 10:8-10",d:"dificil"},
+{q:"¿Quién fue el hijo de David que murió siendo niño como consecuencia del pecado de su padre?",o:["Salomón","El hijo de Betsabé","Absalón","Amnón"],a:1,ref:"2 Samuel 12:18",d:"dificil"},
+{q:"¿Quién fue el rey que pidió consejo a jóvenes en vez de ancianos?",o:["Roboam","Jeroboam","Asa","Josafat"],a:0,ref:"1 Reyes 12:8",d:"media"},
+{q:"¿Quién fue el apóstol que negó a Jesús antes que cantara el gallo?",o:["Pedro","Tomás","Juan","Felipe"],a:0,ref:"Mateo 26:75",d:"facil"},
+{q:"¿Quién fue el profeta que fue llevado cautivo junto con el rey Joaquín?",o:["Jeremías","Ezequiel","Daniel","Isaías"],a:1,ref:"Ezequiel 1:2",d:"dificil"}
+  ];
+
+let current=0;
+let correct=0;
+let incorrect=0;
+let timer;
+let timeLeft=20;
+let soundOn=true;
+  
+function saveGame(){
+  localStorage.setItem("db_current", current);
+  localStorage.setItem("db_correct", correct);
+  localStorage.setItem("db_incorrect", incorrect);
+}
+
+function loadGame(){
+  let savedCurrent = localStorage.getItem("db_current");
+  if(savedCurrent !== null){
+    current = parseInt(savedCurrent);
+    correct = parseInt(localStorage.getItem("db_correct")) || 0;
+    incorrect = parseInt(localStorage.getItem("db_incorrect")) || 0;
+  }
+}
+document.body.addEventListener("click", function(){
+  document.getElementById("soundCorrect").load();
+  document.getElementById("soundWrong").load();
+  document.getElementById("soundBadge").load();
+}, { once: true });  
+
+function toggleSound(){
+  soundOn = !soundOn;
+
+  let music = document.getElementById("bgMusic");
+
+  if(soundOn){
+    music.play();
+  }else{
+    music.pause();
+  }
+
+  document.getElementById("soundBtn").innerText = soundOn ? "🔊" : "🔇";
+}
+
+function openVerse(ref){
+let url="https://www.biblegateway.com/passage/?search="+encodeURIComponent(ref)+"&version=RVR1960";
+window.open(url,"_blank");
+}
+
+function showHome(){
+document.getElementById("soundBtn").classList.remove("hidden");
+
+document.getElementById("screen").innerHTML=`
+<div class="fade">
+  <div style="font-size:60px;">🏆</div>
+  <h2>Desafío Bíblico</h2>
+
+  <p>Bienvenido nuevamente</p>
+  <p>Mejor puntaje: ${correct}</p>
+
+  <button onclick="continueGame()">▶ Continuar</button>
+  <button onclick="restartGame()">✨ Nuevo Juego</button>
+  <button onclick="showStats()">📊 Progreso</button>
+</div>
+`;
+}
+
+function startGame(){
+document.getElementById("soundBtn").classList.add("hidden");
+showQuestion();
+}
+
+function restartGame(){
+current=0;correct=0;incorrect=0;
+showQuestion();
+}
+  
+function continueGame(){
+  document.querySelector(".screen").style.display = "none";
+  document.getElementById("screen").style.display = "block";
+
+  if(current < questions.length){
+    showQuestion();
+  } else {
+    showHome();
+  }
+}
+function showQuestion(){
+if(current>=questions.length){
+finishGame();
+return;
+}
+
+let q=questions[current];
+timeLeft=20;
+
+document.getElementById("screen").innerHTML=`
+<div class="fade">
+<h3>${q.q}</h3>
+<div class="progress"><div id="timerBar" class="progress-bar"></div></div>
+${q.o.map((opt,i)=>`<button onclick="answer(${i})">${opt}</button>`).join("")}
+<p>✅ ${correct} | ❌ ${incorrect}</p>
+<button onclick="showHome()">🏠 Inicio</button>
+</div>
+`;
+
+timer=setInterval(()=>{
+timeLeft--;
+document.getElementById("timerBar").style.width=(timeLeft*5)+"%";
+if(timeLeft<=0){
+clearInterval(timer);
+answer(-1);
+}
+},1000);
+}
+
+function answer(i){
+clearInterval(timer);
+let q=questions[current];
+
+if(i === q.a){
+    correct++;
+    saveGame();
+
+    if(soundOn){
+let audio = document.getElementById("soundCorrect");
+audio.currentTime = 0;
+audio.play().catch(e => console.log("Error sonido:", e));
+}
+
+    if(correct % 10 === 0){
+        showBadge(correct);
+    }
+
+}else{
+incorrect++;
+saveGame();
+
+if(soundOn){
+let audio = document.getElementById("soundWrong");
+audio.currentTime = 0;
+audio.play().catch(e => console.log("Error sonido:", e));
+}
+}
+
+let html=`<div class="fade">`;
+html+=`<p>${i===q.a?"<span class='correct'>Correcto</span>":"<span class='incorrect'>Incorrecto</span>"}</p>`;
+html+=`<p class="reference" onclick="openVerse('${q.ref}')">${q.ref} (Tocar para leer)</p>`;
+html+=`<div class="progress"><div id="readBar" class="progress-bar read-bar"></div></div></div>`;
+
+document.getElementById("screen").innerHTML=html;
+
+let readTime=5;
+let readInterval=setInterval(()=>{
+readTime--;
+document.getElementById("readBar").style.width=(readTime*20)+"%";
+if(readTime<=0){
+clearInterval(readInterval);
+current++;
+showQuestion();
+}
+},1000);
+}
+
+function finishGame(){
+document.getElementById("soundBtn").classList.remove("hidden");
+document.getElementById("screen").innerHTML=`
+<div class="fade">
+<h3>Juego terminado 🎉</h3>
+<p>Correctas: ${correct}</p>
+<p>Incorrectas: ${incorrect}</p>
+<button onclick="showHome()">Volver al inicio</button>
+</div>
+`;
+}
+function showBadge(score){
+
+if(soundOn){
+let audio = document.getElementById("soundBadge");
+audio.currentTime = 0;
+audio.play().catch(e => console.log("Error sonido:", e));
+}
+
+let medal="🥉";
+let title="Nivel Bronce";
+
+if(score>=20) { medal="🥈"; title="Nivel Plata"; }
+if(score>=30) { medal="🥇"; title="Nivel Oro"; }
+if(score>=50) { medal="🏆"; title="Maestro Bíblico"; }
+if(score>=100){ medal="👑"; title="Experto Bíblico"; }
+
+let badgeHTML=`
+<div class="badge-overlay">
+  <div class="badge-box">
+    <div class="badge-icon">${medal}</div>
+    <h2>${title}</h2>
+    <p>¡Alcanzaste ${score} respuestas correctas!</p>
+    <button onclick="closeBadge()">Continuar</button>
+  </div>
+</div>
+`;
+
+document.body.insertAdjacentHTML("beforeend", badgeHTML);
+}
+
+function closeBadge(){
+document.querySelector(".badge-overlay").remove();
+}
+function showStats(){
+document.getElementById("soundBtn").classList.remove("hidden");
+let total=correct+incorrect;
+document.getElementById("screen").innerHTML=`
+<div class="fade">
+<h3>📊 Progreso</h3>
+<p>Total respondidas: ${total}</p>
+<p>Correctas: ${correct}</p>
+<p>Incorrectas: ${incorrect}</p>
+<button onclick="showHome()">Volver</button>
+</div>
+`;
+}
+
+loadGame();
+showHome();
+
+document.body.addEventListener("click", function(){
+  let music = document.getElementById("bgMusic");
+  if(music && music.paused){
+    music.volume = 0.25;
+    music.play().catch(e => console.log("Error música:", e));
+  }
+}, { once: true });
+
+</script>
+
+</script>
+<audio id="soundCorrect" src="freesound_community-correct-2-46134.mp3"></audio>
+<audio id="soundWrong" src="universfield-error-02-126514.mp3"></audio>
+<audio id="soundBadge" src="freesound_community-success-1-6297.mp3"></audio>
+
+<audio id="bgMusic" src="backgroundmusicmaster-quiz-master-382651.mp3" loop preload="auto"></audio>
+ 
+</body>
+</html>
